@@ -22,7 +22,7 @@ $harness explore
 
 ## 测试与验收
 
-按[项目测试规范](docs/testing/TESTING.md)选择适合技术栈的测试方式。spec 将每条验收标准关联到测试用例，implement 编写和执行测试，verify 核对证据并做关联回归。release close 另行验证版本关键路径。测试通过后仍需用户确认。
+按[项目测试规范](docs/testing/TESTING.md)将验收标准关联到用例。采用 PR 时，AI 在授权范围内完成自动化回归，推送分支并提交 PR，附体验入口或复现方法和手测清单。评审人体验后决定是否合并。Harness 核实合并后采纳人工验收结论，按[交付流程](.agents/skills/harness/references/delivery.md)同步文档。版本验收聚焦集成和新增风险。
 
 ## 设计评审
 
@@ -36,7 +36,7 @@ $harness explore
 
 ## 一张图看全程
 
-七个主命令内的每个子阶段都需单独确认。fr 和 release 可交换顺序。单条验收、版本关闭、实际发布分别记录。
+下图展示 PR 流程。fr 和 release 可交换顺序。不使用 PR 时，实施结果与单条验收仍由用户分别确认。
 
 ```mermaid
 flowchart TD
@@ -49,8 +49,11 @@ flowchart TD
     G -->|是| S["spec · 架构、增量与验收例、方案、测试计划、工程顺序"]
     G -->|缺需求确认| F
     G -->|缺入版批准| R
-    S --> M["implement · 实施与测试"]
-    M --> V["verify · 关联回归、验收与同步冻结"]
+    S --> M["implement · 实施与自动化回归"]
+    M -->|自动化通过| P["提交 PR · 附手测清单"]
+    P --> H["verify · 人工评审与端到端验证"]
+    H -->|需要修订| M
+    H -->|合并确认人工验收| V["核对证据并同步 · 用户确认同步后冻结"]
     S -->|能力或拆分变化| D
     S -->|需求歧义| F
     S -->|范围调整| R
